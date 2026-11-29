@@ -17,13 +17,13 @@ public:
         using other = MyAllocator<U, N>;
     };
 
-    MyAllocator(const MyAllocator&) noexcept = default;
-    MyAllocator& operator=(const MyAllocator&) noexcept = default;
-
     MyAllocator() : pool_(std::make_shared<Pool>()) {}
 
     template <typename U>
     explicit MyAllocator(const MyAllocator<U, N>& /*other*/) : MyAllocator() {}
+
+    MyAllocator(const MyAllocator&) noexcept = default;
+    MyAllocator& operator=(const MyAllocator&) noexcept = default;
 
     T* allocate(std::size_t n) {
         Pool& pool = *pool_;
@@ -49,11 +49,11 @@ public:
         }
     }
 
-    friend bool operator==(const MyAllocator<T, N>& lhs, const MyAllocator<T, N>& rhs) noexcept {
+    friend bool operator==(const MyAllocator& lhs, const MyAllocator& rhs) noexcept {
         return lhs.pool_ == rhs.pool_;
     }
 
-    friend bool operator!=(const MyAllocator<T, N>& lhs, const MyAllocator<T, N>& rhs) noexcept {
+    friend bool operator!=(const MyAllocator& lhs, const MyAllocator& rhs) noexcept {
         return !(lhs == rhs);
     }
 
@@ -79,11 +79,13 @@ private:
         }
 
         void AddChunk() {
-            auto* data = static_cast<T*>(std::malloc(N * sizeof(T)));
-            if (data == nullptr) {
+            auto* chunk = new Chunk{nullptr, 0, last};
+            chunk->data = static_cast<T*>(std::malloc(N * sizeof(T)));
+            if (chunk->data == nullptr) {
+                delete chunk;
                 throw std::bad_alloc();
             }
-            last = new Chunk{data, 0, last};
+            last = chunk;
         }
 
         Chunk* last = nullptr;

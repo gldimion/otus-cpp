@@ -1,10 +1,15 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdlib>
+#include <memory>
 #include <new>
+#include <stack>
+#include <vector>
 
 template <typename T, std::size_t N>
-struct MyAllocator {
+class MyAllocator {
+public:
     using value_type = T;
 
     template <typename U>
@@ -12,30 +17,78 @@ struct MyAllocator {
         using other = MyAllocator<U, N>;
     };
 
-    MyAllocator() = default;
+    MyAllocator(const MyAllocator&) noexcept = default;
+    MyAllocator& operator=(const MyAllocator&) noexcept = default;
+
+    MyAllocator() : pool_(std::make_shared<Pool>()) {}
 
     template <typename U>
-    explicit MyAllocator(const MyAllocator<U, N>& /*other*/) {}
+    explicit MyAllocator(const MyAllocator<U, N>& /*other*/) : MyAllocator() {}
 
     T* allocate(std::size_t n) {
-        auto* p = std::malloc(n * sizeof(T));
-        if (p == nullptr) {
+        Pool& pool = *pool_;
+        if (n == 1 && !pool.free.empty()) {
+            T* p = pool.free.top();
+            pool.free.pop();
+            return p;
+        }
+        if (n > N) {
             throw std::bad_alloc();
         }
-        return reinterpret_cast<T*>(p);
+        if (pool.last == nullptr || pool.last->used + n > N) {
+            pool.AddChunk();
+        }
+        T* p = pool.last->data + pool.last->used;
+        pool.last->used += n;
+        return p;
     }
 
-    void deallocate(T* p, std::size_t /*n*/) { std::free(p); }
+    void deallocate(T* p, std::size_t n) {
+        for (std::size_t i = 0; i < n; ++i) {
+            pool_->free.push(p + i);
+        }
+    }
+
+    friend bool operator==(const MyAllocator<T, N>& lhs, const MyAllocator<T, N>& rhs) noexcept {
+        return lhs.pool_ == rhs.pool_;
+    }
+
+    friend bool operator!=(const MyAllocator<T, N>& lhs, const MyAllocator<T, N>& rhs) noexcept {
+        return !(lhs == rhs);
+    }
+
+private:
+    struct Chunk {
+        T* data;
+        std::size_t used;
+        Chunk* prev;
+    };
+
+    struct Pool {
+        Pool() = default;
+        Pool(const Pool&) = delete;
+        Pool& operator=(const Pool&) = delete;
+
+        ~Pool() {
+            while (last != nullptr) {
+                Chunk* prev = last->prev;
+                std::free(last->data);
+                delete last;
+                last = prev;
+            }
+        }
+
+        void AddChunk() {
+            auto* data = static_cast<T*>(std::malloc(N * sizeof(T)));
+            if (data == nullptr) {
+                throw std::bad_alloc();
+            }
+            last = new Chunk{data, 0, last};
+        }
+
+        Chunk* last = nullptr;
+        std::stack<T*, std::vector<T*>> free;
+    };
+
+    std::shared_ptr<Pool> pool_;
 };
-
-template <typename T, typename U, std::size_t N>
-constexpr bool operator==(const MyAllocator<T, N>& /*lhs*/,
-                          const MyAllocator<U, N>& /*rhs*/) noexcept {
-    return false;
-}
-
-template <typename T, typename U, std::size_t N>
-constexpr bool operator!=(const MyAllocator<T, N>& /*lhs*/,
-                          const MyAllocator<U, N>& /*rhs*/) noexcept {
-    return true;
-}

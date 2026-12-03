@@ -1,1 +1,71 @@
 #include <gtest/gtest.h>
+
+#include <map>
+#include <new>
+#include <utility>
+#include <vector>
+
+#include "allocator.h"
+#include "container.h"
+
+TEST(MyAllocator, AllocatesChunkContiguously) {
+    MyAllocator<int, 3> alloc;
+    int* first = alloc.allocate(1);
+
+    EXPECT_EQ(alloc.allocate(1), first + 1);
+    EXPECT_EQ(alloc.allocate(1), first + 2);
+}
+
+TEST(MyAllocator, ThrowsWhenRequestExceedsChunk) {
+    MyAllocator<int, 3> alloc;
+
+    EXPECT_THROW(alloc.allocate(4), std::bad_alloc);
+}
+
+TEST(MyAllocator, ExpandsWhenChunkIsFull) {
+    MyAllocator<int, 2> alloc;
+    alloc.allocate(2);
+
+    EXPECT_NO_THROW(alloc.allocate(1));
+}
+
+TEST(MyAllocator, ReusesFreedSlot) {
+    MyAllocator<int, 3> alloc;
+    int* p = alloc.allocate(1);
+    alloc.deallocate(p, 1);
+
+    EXPECT_EQ(alloc.allocate(1), p);
+}
+
+TEST(MyAllocator, MovedFromMapStaysUsable) {
+    using Map = std::map<int, int, std::less<>, MyAllocator<std::pair<const int, int>, 10>>;
+    Map source;
+    source.emplace(1, 1);
+
+    Map target = std::move(source);
+    source.emplace(2, 2);  // NOLINT(bugprone-use-after-move): moved-from map is reused on purpose
+
+    EXPECT_EQ(source.size(), 1U);
+    EXPECT_EQ(target.size(), 1U);
+}
+
+TEST(MyList, KeepsInsertionOrderAcrossChunks) {
+    MyList<int, MyAllocator<int, 3>> list;
+    for (int i = 0; i < 10; ++i) {
+        list.push_back(i);
+    }
+
+    EXPECT_EQ(std::vector<int>(list.begin(), list.end()),
+              (std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}));
+}
+
+TEST(MyList, TracksSize) {
+    MyList<int> list;
+    EXPECT_TRUE(list.empty());
+
+    list.push_back(1);
+    list.push_back(2);
+
+    EXPECT_FALSE(list.empty());
+    EXPECT_EQ(list.size(), 2U);
+}

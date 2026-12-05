@@ -16,7 +16,7 @@ jobs:
     env:
       HW_DIR: hw04-sfinae-doxygen
       TAG_PREFIX: hw04
-      PACKAGE_FILE: sfinae_doxygen-0.0.${{ github.run_number }}-Linux.deb
+      PACKAGE_FILE: print_ip-0.0.${{ github.run_number }}-Linux.deb
     steps:
       - uses: actions/checkout@v7
         with:

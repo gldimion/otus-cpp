@@ -3,7 +3,7 @@ cmake_minimum_required(VERSION 3.20)
 set(PATCH_VERSION "1" CACHE INTERNAL "Patch version")
 set(PROJECT_VERSION 0.0.${PATCH_VERSION})
 
-project(sfinae_doxygen VERSION ${PROJECT_VERSION})
+project(print_ip VERSION ${PROJECT_VERSION})
 
 option(WITH_TESTS "Build unit tests" ON)
 
@@ -16,7 +16,7 @@ else ()
     add_compile_options(-Wall -Wextra -pedantic -Werror)
 endif()
 
-add_executable(sfinae_doxygen main.cpp)
+add_executable(print_ip main.cpp)
 
 if(WITH_TESTS)
     find_package(GTest REQUIRED)
@@ -30,7 +30,7 @@ if(WITH_TESTS)
     gtest_discover_tests(test_sfinae_doxygen)
 endif()
 
-install(TARGETS sfinae_doxygen RUNTIME DESTINATION bin)
+install(TARGETS print_ip RUNTIME DESTINATION bin)
 
 set(CPACK_GENERATOR DEB)
 set(CPACK_PACKAGE_VERSION_MAJOR "${PROJECT_VERSION_MAJOR}")

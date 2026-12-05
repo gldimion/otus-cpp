@@ -1,3 +1,6 @@
+/// @file
+/// Printing of a conditional IP address given as an integer, a string, a container or a tuple.
+
 #pragma once
 
 #include <cstddef>
@@ -8,7 +11,12 @@
 #include <type_traits>
 #include <vector>
 
-// integral
+/// Prints a conditional IP address: elements separated by dots, then a newline.
+/// The overload is selected by SFINAE:
+/// - integral type: all bytes as unsigned numbers, most significant first;
+/// - std::string: as is;
+/// - std::vector or std::list: elements as is;
+/// - std::tuple: elements as is; elements of different types do not compile.
 template <typename T, std::enable_if_t<std::is_integral_v<T>, int> = 0>
 void print_ip(const T& ip) {
     auto value = static_cast<std::make_unsigned_t<T>>(ip);
@@ -39,7 +47,7 @@ void print_ip(const T& ip) {
     std::cout << "\n";
 }
 
-// recursive print tuple helper function
+/// Recursively prints tuple elements from index I separated by dots; element types must match.
 template <std::size_t I = 0, typename T>
 void print_tuple(const T& ip) {
     if constexpr (I < std::tuple_size_v<T>) {
@@ -50,13 +58,14 @@ void print_tuple(const T& ip) {
     }
 }
 
-// tuple
+/// Trait used by SFINAE to select the tuple overload of print_ip.
 template <typename T>
 struct is_tuple : std::false_type {};
 
 template <typename... Ts>
 struct is_tuple<std::tuple<Ts...>> : std::true_type {};
 
+// tuple
 template <typename T, std::enable_if_t<is_tuple<T>::value, int> = 0>
 void print_ip(const T& ip) {
     print_tuple(ip);

@@ -1,0 +1,11 @@
+# Doxygen configuration for hw04; run from this directory: doxygen Doxyfile
+PROJECT_NAME      = print_ip
+PROJECT_BRIEF     = "Conditional IP address printing via SFINAE"
+OUTPUT_DIRECTORY  = build
+HTML_OUTPUT       = doc
+INPUT             = print_ip.h main.cpp
+EXTRACT_ALL       = YES
+HAVE_DOT          = YES
+JAVADOC_AUTOBRIEF = YES
+GENERATE_LATEX    = NO
+QUIET             = YES

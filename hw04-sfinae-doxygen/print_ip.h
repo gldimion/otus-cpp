@@ -1,5 +1,5 @@
 /// @file
-/// Printing of a conditional IP address given as an integer, a string, a container or a tuple.
+/// Printing of a conditional IP address: elements separated by dots, variants selected by SFINAE.
 
 #pragma once
 
@@ -11,12 +11,7 @@
 #include <type_traits>
 #include <vector>
 
-/// Prints a conditional IP address: elements separated by dots, then a newline.
-/// The overload is selected by SFINAE:
-/// - integral type: all bytes as unsigned numbers, most significant first;
-/// - std::string: as is;
-/// - std::vector or std::list: elements as is;
-/// - std::tuple: elements as is; elements of different types do not compile.
+/// Prints all bytes of an integer from the most significant, as unsigned numbers.
 template <typename T, std::enable_if_t<std::is_integral_v<T>, int> = 0>
 void print_ip(const T& ip) {
     auto value = static_cast<std::make_unsigned_t<T>>(ip);
@@ -30,13 +25,13 @@ void print_ip(const T& ip) {
     std::cout << '\n';
 }
 
-// string
+/// Prints a string as is.
 template <typename T, std::enable_if_t<std::is_same_v<T, std::string>, int> = 0>
 void print_ip(const T& ip) {
     std::cout << ip << "\n";
 }
 
-// vector or list
+/// Prints elements of std::vector or std::list as is, separated by dots.
 template <typename T, std::enable_if_t<std::is_same_v<T, std::vector<typename T::value_type>> ||
                                            std::is_same_v<T, std::list<typename T::value_type>>,
                                        int> = 0>
@@ -65,7 +60,7 @@ struct is_tuple : std::false_type {};
 template <typename... Ts>
 struct is_tuple<std::tuple<Ts...>> : std::true_type {};
 
-// tuple
+/// Prints elements of std::tuple as is, separated by dots; element types must match.
 template <typename T, std::enable_if_t<is_tuple<T>::value, int> = 0>
 void print_ip(const T& ip) {
     print_tuple(ip);

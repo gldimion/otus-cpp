@@ -2,6 +2,7 @@
 
 #include <map>
 #include <new>
+#include <numeric>
 #include <utility>
 #include <vector>
 
@@ -68,4 +69,14 @@ TEST(MyList, TracksSize) {
 
     EXPECT_FALSE(list.empty());
     EXPECT_EQ(list.size(), 2U);
+}
+
+TEST(MyList, IteratesThroughConstReference) {
+    MyList<int, MyAllocator<int, 3>> list;
+    for (int i = 1; i <= 4; ++i) {
+        list.push_back(i);
+    }
+    const auto& const_list = list;
+
+    EXPECT_EQ(std::accumulate(const_list.begin(), const_list.end(), 0), 10);
 }

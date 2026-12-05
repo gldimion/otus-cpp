@@ -7,21 +7,18 @@
 #include <type_traits>
 #include <vector>
 
-// recursive print bytes helper function
-template <typename T, std::enable_if_t<std::is_integral_v<T>, int> = 0>
-void print_bytes(const T& value, std::size_t bytes_left) {
-    if (bytes_left > 1) {
-        print_bytes(value >> 8, bytes_left - 1);
-        std::cout << ".";
-    }
-    std::cout << (value & 0xFF);
-}
-
 // integral
 template <typename T, std::enable_if_t<std::is_integral_v<T>, int> = 0>
 void print_ip(const T& ip) {
-    print_bytes(ip, sizeof(T));
-    std::cout << "\n";
+    auto value = static_cast<std::make_unsigned_t<T>>(ip);
+    for (std::size_t i = 0; i < sizeof(T); ++i) {
+        if (i > 0) {
+            std::cout << '.';
+        }
+        std::size_t shift = 8 * (sizeof(T) - 1 - i);
+        std::cout << ((value >> shift) & 0xFF);
+    }
+    std::cout << '\n';
 }
 
 // string

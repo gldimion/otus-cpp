@@ -1,0 +1,17 @@
+<map id="print_ip.h" name="print_ip.h">
+<area shape="rect" id="Node000001" title="Printing of a conditional IP address given as an integer, a string, a container or a tuple." alt="" coords="255,5,337,33"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,81,75,109"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="255,35,90,82,89,77,254,30"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="99,81,178,109"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="270,33,181,77,179,72,265,34"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="202,81,243,109"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="285,33,248,72,245,68,280,35"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="267,81,325,109"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="298,32,298,67,294,64,294,35"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="349,81,403,109"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="311,31,353,71,348,70,309,36"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="428,81,519,109"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="328,31,430,75,425,75,327,36"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="544,81,606,109"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="338,28,531,80,526,81,337,34"/>
+</map>

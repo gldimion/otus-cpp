@@ -93,7 +93,7 @@ $(function(){initNavTree('print__ip_8h.html','',''); });
 </div><!--header-->
 <div class="contents">
 
-<p>Printing of a conditional IP address given as an integer, a string, a container or a tuple.  
+<p>Printing of a conditional IP address: elements separated by dots, variants selected by SFINAE.  
 <a href="#details">More...</a></p>
 <div class="textblock"><code>#include &lt;cstddef&gt;</code><br />
 <code>#include &lt;iostream&gt;</code><br />
@@ -107,7 +107,7 @@ Include dependency graph for print_ip.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="print__ip_8h__incl.png" border="0" usemap="#aprint__ip_8h" loading="lazy" alt=""/></div>
 <map name="aprint__ip_8h" id="aprint__ip_8h">
-<area shape="rect" title="Printing of a conditional IP address given as an integer, a string, a container or a tuple." alt="" coords="255,5,337,33"/>
+<area shape="rect" title="Printing of a conditional IP address: elements separated by dots, variants selected by SFINAE." alt="" coords="255,5,337,33"/>
 <area shape="rect" title=" " alt="" coords="5,81,75,109"/>
 <area shape="poly" title=" " alt="" coords="255,35,90,82,89,77,254,30"/>
 <area shape="rect" title=" " alt="" coords="99,81,178,109"/>
@@ -129,7 +129,7 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="print__ip_8h__dep__incl.png" border="0" usemap="#aprint__ip_8hdep" loading="lazy" alt=""/></div>
 <map name="aprint__ip_8hdep" id="aprint__ip_8hdep">
-<area shape="rect" title="Printing of a conditional IP address given as an integer, a string, a container or a tuple." alt="" coords="5,5,88,33"/>
+<area shape="rect" title="Printing of a conditional IP address: elements separated by dots, variants selected by SFINAE." alt="" coords="5,5,88,33"/>
 <area shape="rect" href="main_8cpp.html" title=" " alt="" coords="6,81,87,109"/>
 <area shape="poly" title=" " alt="" coords="48,47,49,81,44,80,45,51"/>
 </map>
@@ -147,19 +147,22 @@ Classes</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:a6a053bd6652138dd42ff38ef12f5cc97" id="r_a6a053bd6652138dd42ff38ef12f5cc97"><td class="memTemplParams" colspan="2">template&lt;typename T, std::enable_if_t&lt; std::is_integral_v&lt; T &gt;, int &gt; = 0&gt; </td></tr>
 <tr class="memitem:a6a053bd6652138dd42ff38ef12f5cc97 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a053bd6652138dd42ff38ef12f5cc97">print_ip</a> (const T &amp;ip)</td></tr>
-<tr class="memdesc:a6a053bd6652138dd42ff38ef12f5cc97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints a conditional IP address: elements separated by dots, then a newline.  <br /></td></tr>
+<tr class="memdesc:a6a053bd6652138dd42ff38ef12f5cc97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints all bytes of an integer from the most significant, as unsigned numbers.  <br /></td></tr>
 <tr class="memitem:a6a053bd6652138dd42ff38ef12f5cc97" id="r_a6a053bd6652138dd42ff38ef12f5cc97"><td class="memTemplParams" colspan="2">template&lt;typename T, std::enable_if_t&lt; std::is_same_v&lt; T, std::string &gt;, int &gt; = 0&gt; </td></tr>
 <tr class="memitem:a6a053bd6652138dd42ff38ef12f5cc97 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a053bd6652138dd42ff38ef12f5cc97">print_ip</a> (const T &amp;ip)</td></tr>
+<tr class="memdesc:a6a053bd6652138dd42ff38ef12f5cc97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints a string as is.  <br /></td></tr>
 <tr class="memitem:a6a053bd6652138dd42ff38ef12f5cc97" id="r_a6a053bd6652138dd42ff38ef12f5cc97"><td class="memTemplParams" colspan="2">template&lt;typename T, std::enable_if_t&lt; std::is_same_v&lt; T, std::vector&lt; typename T::value_type &gt; &gt;||std::is_same_v&lt; T, std::list&lt; typename T::value_type &gt; &gt;, int &gt; = 0&gt; </td></tr>
 <tr class="memitem:a6a053bd6652138dd42ff38ef12f5cc97 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a053bd6652138dd42ff38ef12f5cc97">print_ip</a> (const T &amp;ip)</td></tr>
+<tr class="memdesc:a6a053bd6652138dd42ff38ef12f5cc97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints elements of std::vector or std::list as is, separated by dots.  <br /></td></tr>
 <tr class="memitem:ad2b6615017881b31a71d57144c7791fc" id="r_ad2b6615017881b31a71d57144c7791fc"><td class="memTemplParams" colspan="2">template&lt;std::size_t I = 0, typename T&gt; </td></tr>
 <tr class="memitem:ad2b6615017881b31a71d57144c7791fc template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad2b6615017881b31a71d57144c7791fc">print_tuple</a> (const T &amp;ip)</td></tr>
 <tr class="memdesc:ad2b6615017881b31a71d57144c7791fc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Recursively prints tuple elements from index I separated by dots; element types must match.  <br /></td></tr>
 <tr class="memitem:a6a053bd6652138dd42ff38ef12f5cc97" id="r_a6a053bd6652138dd42ff38ef12f5cc97"><td class="memTemplParams" colspan="2">template&lt;typename T, std::enable_if_t&lt; <a class="el" href="structis__tuple.html">is_tuple</a>&lt; T &gt;::value, int &gt; = 0&gt; </td></tr>
 <tr class="memitem:a6a053bd6652138dd42ff38ef12f5cc97 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6a053bd6652138dd42ff38ef12f5cc97">print_ip</a> (const T &amp;ip)</td></tr>
+<tr class="memdesc:a6a053bd6652138dd42ff38ef12f5cc97"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints elements of std::tuple as is, separated by dots; element types must match.  <br /></td></tr>
 </table>
 <a name="details" id="details"></a><h2 id="header-details" class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Printing of a conditional IP address given as an integer, a string, a container or a tuple. </p>
+<div class="textblock"><p>Printing of a conditional IP address: elements separated by dots, variants selected by SFINAE. </p>
 </div><a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Function Documentation</h2>
 <a id="a6a053bd6652138dd42ff38ef12f5cc97" name="a6a053bd6652138dd42ff38ef12f5cc97"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a6a053bd6652138dd42ff38ef12f5cc97">&#9670;&#160;</a></span>print_ip() <span class="overload">[1/4]</span></h2>
@@ -177,6 +180,8 @@ template&lt;typename T, std::enable_if_t&lt; <a class="el" href="structis__tuple
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Prints elements of std::tuple as is, separated by dots; element types must match. </p>
 
 </div>
 </div>
@@ -197,6 +202,8 @@ template&lt;typename T, std::enable_if_t&lt; std::is_same_v&lt; T, std::vector&l
       </table>
 </div><div class="memdoc">
 
+<p>Prints elements of std::vector or std::list as is, separated by dots. </p>
+
 </div>
 </div>
 <a id="a6a053bd6652138dd42ff38ef12f5cc97" name="a6a053bd6652138dd42ff38ef12f5cc97"></a>
@@ -215,6 +222,8 @@ template&lt;typename T, std::enable_if_t&lt; std::is_same_v&lt; T, std::string &
         </tr>
       </table>
 </div><div class="memdoc">
+
+<p>Prints a string as is. </p>
 
 </div>
 </div>
@@ -235,13 +244,7 @@ template&lt;typename T, std::enable_if_t&lt; std::is_integral_v&lt; T &gt;, int 
       </table>
 </div><div class="memdoc">
 
-<p>Prints a conditional IP address: elements separated by dots, then a newline. </p>
-<p>The overload is selected by SFINAE:</p><ul>
-<li>integral type: all bytes as unsigned numbers, most significant first;</li>
-<li>std::string: as is;</li>
-<li>std::vector or std::list: elements as is;</li>
-<li>std::tuple: elements as is; elements of different types do not compile. </li>
-</ul>
+<p>Prints all bytes of an integer from the most significant, as unsigned numbers. </p>
 
 </div>
 </div>

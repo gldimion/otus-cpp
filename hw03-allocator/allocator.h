@@ -11,8 +11,8 @@ namespace allocator_internal {
 // blocks of one size, taken from chunks of blocks_per_chunk blocks
 class Pool {
 public:
-    Pool(std::size_t block_size, std::size_t blocks_per_chunk)
-        : block_size_(block_size), blocks_per_chunk_(blocks_per_chunk) {}
+    Pool(std::size_t block_size, std::size_t blocks_per_chunk, Pool* next)
+        : block_size_(block_size), blocks_per_chunk_(blocks_per_chunk), next_(next) {}
 
     Pool(const Pool&) = delete;
     Pool& operator=(const Pool&) = delete;
@@ -61,6 +61,9 @@ public:
             free_ranges_ = new (p) FreeRange{free_ranges_, n};
         }
     }
+
+    [[nodiscard]] std::size_t block_size() const { return block_size_; }
+    [[nodiscard]] Pool* next() const { return next_; }
 
 private:
     // freed block stores the link to the next free block instead of the element
@@ -117,12 +120,64 @@ private:
     Chunk* last_ = nullptr;
     FreeBlock* free_ = nullptr;
     FreeRange* free_ranges_ = nullptr;
+    Pool* next_;  // next pool in the PoolResource list
+};
+
+// pools for elements of different sizes, a pool is created on the first request of its size
+class PoolResource {
+public:
+    PoolResource() = default;
+    PoolResource(const PoolResource&) = delete;
+    PoolResource& operator=(const PoolResource&) = delete;
+
+    ~PoolResource() {
+        while (pools_ != nullptr) {
+            Pool* next = pools_->next();
+            delete pools_;
+            pools_ = next;
+        }
+    }
+
+    void* Allocate(std::size_t n, std::size_t size, std::size_t alignment,
+                   std::size_t blocks_per_chunk) {
+        std::size_t block_size = BlockSize(size, alignment);
+        Pool* pool = FindPool(block_size);
+        if (pool == nullptr) {
+            pool = pools_ = new Pool(block_size, blocks_per_chunk, pools_);  // new head of the list
+        }
+        return pool->Allocate(n);
+    }
+
+    void Deallocate(void* p, std::size_t n, std::size_t size, std::size_t alignment) noexcept {
+        FindPool(BlockSize(size, alignment))->Deallocate(p, n);
+    }
+
+private:
+    // each block must fit and be aligned for both the element and a free list link
+    static std::size_t BlockSize(std::size_t size, std::size_t alignment) {
+        std::size_t align = std::max(alignment, alignof(void*));
+        size = std::max(size, sizeof(void*));
+        return (size + align - 1) / align * align;
+    }
+
+    [[nodiscard]] Pool* FindPool(std::size_t block_size) const noexcept {
+        for (Pool* pool = pools_; pool != nullptr; pool = pool->next()) {
+            if (pool->block_size() == block_size) {
+                return pool;
+            }
+        }
+        return nullptr;
+    }
+
+    Pool* pools_ = nullptr;
 };
 
 }  // namespace allocator_internal
 
 template <typename T, std::size_t N>
 class MyAllocator {
+    static_assert(N > 0, "a chunk must hold at least one element");
+
 public:
     using value_type = T;
 
@@ -131,10 +186,11 @@ public:
         using other = MyAllocator<U, N>;
     };
 
-    MyAllocator() : pool_(std::make_shared<allocator_internal::Pool>(BlockSize(), N)) {}
+    MyAllocator() : resource_(std::make_shared<allocator_internal::PoolResource>()) {}
 
+    // a rebound copy shares memory with the original
     template <typename U>
-    explicit MyAllocator(const MyAllocator<U, N>& /*other*/) : MyAllocator() {}
+    explicit MyAllocator(const MyAllocator<U, N>& other) noexcept : resource_(other.resource_) {}
 
     MyAllocator(const MyAllocator&) noexcept = default;
     MyAllocator& operator=(const MyAllocator&) noexcept = default;
@@ -142,27 +198,37 @@ public:
     T* allocate(std::size_t n) {
         static_assert(alignof(T) <= alignof(std::max_align_t),
                       "over-aligned types are not supported");
-        return static_cast<T*>(pool_->Allocate(n));
+        return static_cast<T*>(resource_->Allocate(n, sizeof(T), alignof(T), N));
     }
 
-    void deallocate(T* p, std::size_t n) noexcept { pool_->Deallocate(p, n); }
+    void deallocate(T* p, std::size_t n) noexcept {
+        resource_->Deallocate(p, n, sizeof(T), alignof(T));
+    }
 
     friend bool operator==(const MyAllocator& lhs, const MyAllocator& rhs) noexcept {
-        return lhs.pool_ == rhs.pool_;
+        return lhs.resource_ == rhs.resource_;
     }
 
     friend bool operator!=(const MyAllocator& lhs, const MyAllocator& rhs) noexcept {
         return !(lhs == rhs);
     }
 
-private:
-    // each block must fit and be aligned for both T and a free list link
-    static constexpr std::size_t BlockSize() {
-        std::size_t align = std::max(alignof(T), alignof(void*));
-        std::size_t size = std::max(sizeof(T), sizeof(void*));
-        return (size + align - 1) / align * align;
+    // allocators of different types are equal when they share memory
+    template <typename U>
+    friend bool operator==(const MyAllocator& lhs, const MyAllocator<U, N>& rhs) noexcept {
+        return lhs == MyAllocator(rhs);
     }
 
-    // shared by allocator copies
-    std::shared_ptr<allocator_internal::Pool> pool_;
+    template <typename U>
+    friend bool operator!=(const MyAllocator& lhs, const MyAllocator<U, N>& rhs) noexcept {
+        return !(lhs == rhs);
+    }
+
+private:
+    // lets rebound copies read resource_ of other MyAllocator types
+    template <typename U, std::size_t M>
+    friend class MyAllocator;
+
+    // shared by allocator copies and rebinds
+    std::shared_ptr<allocator_internal::PoolResource> resource_;
 };

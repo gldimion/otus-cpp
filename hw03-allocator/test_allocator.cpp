@@ -55,6 +55,17 @@ TEST(MyAllocator, ReusesFreedBlocksForSmallerRequest) {
     EXPECT_EQ(alloc.allocate(2), p);
 }
 
+TEST(MyAllocator, SharesMemoryWithRebound) {
+    MyAllocator<int, 3> alloc;
+    MyAllocator<std::int64_t, 3> rebound(alloc);
+    MyAllocator<int, 3> rebound_back(rebound);
+    int* p = rebound_back.allocate(1);
+    alloc.deallocate(p, 1);
+
+    EXPECT_TRUE(alloc == rebound);
+    EXPECT_EQ(alloc.allocate(1), p);
+}
+
 TEST(MyAllocator, MovedFromMapStaysUsable) {
     using Map = std::map<int, int, std::less<>, MyAllocator<std::pair<const int, int>, 10>>;
     Map source;

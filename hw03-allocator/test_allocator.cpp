@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 
+#include <cstdint>
 #include <map>
 #include <new>
 #include <numeric>
@@ -10,8 +11,8 @@
 #include "container.h"
 
 TEST(MyAllocator, AllocatesChunkContiguously) {
-    MyAllocator<int, 3> alloc;
-    int* first = alloc.allocate(1);
+    MyAllocator<std::uint64_t, 3> alloc;
+    std::uint64_t* first = alloc.allocate(1);
 
     EXPECT_EQ(alloc.allocate(1), first + 1);
     EXPECT_EQ(alloc.allocate(1), first + 2);

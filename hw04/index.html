@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=11"/>
 <meta name="generator" content="Doxygen 1.15.0"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>print_ip: Main Page</title>
+<title>print_ip: print_ip</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -88,10 +88,20 @@ $(function(){initNavTree('index.html','',''); });
 </div>
 </div>
 
-<div class="header">
-  <div class="headertitle"><div class="title">print_ip Documentation</div></div>
+<div><div class="header">
+  <div class="headertitle"><div class="title">print_ip </div></div>
 </div><!--header-->
 <div class="contents">
+<div class="textblock"><p><a class="anchor" id="md_README"></a></p>
+<p>Prints a conditional IP address: its elements separated by dots. The variant of <span class="tt"><a class="el" href="print__ip_8h.html#a6a053bd6652138dd42ff38ef12f5cc97" title="Prints all bytes of an integral value from the most significant, as unsigned numbers.">print_ip</a></span> is selected by SFINAE depending on the argument type:</p>
+<ul>
+<li>integral type: all bytes from the most significant, as unsigned numbers, <span class="tt">int32_t{2130706433}</span> gives <span class="tt">127.0.0.1</span></li>
+<li><span class="tt">std::string</span>: as is</li>
+<li><span class="tt">std::vector</span> or <span class="tt">std::list</span>: elements as is, <span class="tt">{100, 200, 300, 400}</span> gives <span class="tt">100.200.300.400</span></li>
+<li><span class="tt">std::tuple</span> of elements of the same type: elements as is, different types do not compile</li>
+</ul>
+<p>The implementation is in <a class="el" href="print__ip_8h.html" title="Printing of a conditional IP address: elements separated by dots, variants selected by SFINAE.">print_ip.h</a>. </p>
+</div></div><!-- PageDoc -->
 <a href="doxygen_crawl.html"></a>
 </div><!-- contents -->
 </div><!-- doc-content -->

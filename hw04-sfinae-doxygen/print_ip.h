@@ -11,7 +11,7 @@
 #include <type_traits>
 #include <vector>
 
-/// Prints all bytes of an integer from the most significant, as unsigned numbers.
+/// Prints all bytes of an integral value from the most significant, as unsigned numbers.
 template <typename T, std::enable_if_t<std::is_integral_v<T>, int> = 0>
 void print_ip(const T& ip) {
     auto value = static_cast<std::make_unsigned_t<T>>(ip);
@@ -28,7 +28,7 @@ void print_ip(const T& ip) {
 /// Prints a string as is.
 template <typename T, std::enable_if_t<std::is_same_v<T, std::string>, int> = 0>
 void print_ip(const T& ip) {
-    std::cout << ip << "\n";
+    std::cout << ip << '\n';
 }
 
 /// Prints elements of std::vector or std::list as is, separated by dots.
@@ -39,7 +39,7 @@ void print_ip(const T& ip) {
     for (auto it = ip.begin(); it != ip.end(); ++it) {
         std::cout << (it == ip.begin() ? "" : ".") << *it;
     }
-    std::cout << "\n";
+    std::cout << '\n';
 }
 
 /// Recursively prints tuple elements from index I separated by dots; element types must match.

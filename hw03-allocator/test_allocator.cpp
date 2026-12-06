@@ -39,6 +39,22 @@ TEST(MyAllocator, ReusesFreedSlot) {
     EXPECT_EQ(alloc.allocate(1), p);
 }
 
+TEST(MyAllocator, ReusesFreedMultiElementBlock) {
+    MyAllocator<int, 3> alloc;
+    int* p = alloc.allocate(3);
+    alloc.deallocate(p, 3);
+
+    EXPECT_EQ(alloc.allocate(3), p);
+}
+
+TEST(MyAllocator, ReusesFreedBlocksForSmallerRequest) {
+    MyAllocator<int, 3> alloc;
+    int* p = alloc.allocate(3);
+    alloc.deallocate(p, 3);
+
+    EXPECT_EQ(alloc.allocate(2), p);
+}
+
 TEST(MyAllocator, MovedFromMapStaysUsable) {
     using Map = std::map<int, int, std::less<>, MyAllocator<std::pair<const int, int>, 10>>;
     Map source;

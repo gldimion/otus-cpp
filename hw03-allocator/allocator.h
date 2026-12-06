@@ -27,6 +27,9 @@ public:
     }
 
     void* Allocate(std::size_t n) {
+        if (n == 0) {
+            return nullptr;
+        }
         if (n == 1 && free_ != nullptr) {  // reuse a freed block
             FreeBlock* block = free_;
             free_ = block->next;
@@ -34,6 +37,9 @@ public:
         }
         if (n > blocks_per_chunk_) {
             throw std::bad_alloc();
+        }
+        if (void* p = TakeFreeRange(n)) {  // reuse a freed range
+            return p;
         }
         if (last_ == nullptr || last_->used + n > blocks_per_chunk_) {
             AddChunk();
@@ -45,9 +51,14 @@ public:
     }
 
     void Deallocate(void* p, std::size_t n) noexcept {
-        auto* bytes = static_cast<std::byte*>(p);
-        for (std::size_t i = 0; i < n; ++i) {  // the freed block becomes the head of the free list
-            free_ = new (bytes + i * block_size_) FreeBlock{free_};
+        if (n == 0) {
+            return;
+        }
+        // the freed blocks become the head of a free list
+        if (n == 1) {
+            free_ = new (p) FreeBlock{free_};
+        } else {
+            free_ranges_ = new (p) FreeRange{free_ranges_, n};
         }
     }
 
@@ -57,6 +68,12 @@ private:
         FreeBlock* next;
     };
 
+    // 2+ freed blocks in a row store the link and their count, one block may be too small for both
+    struct FreeRange {
+        FreeRange* next;
+        std::size_t length;
+    };
+
     // blocks_per_chunk blocks allocated at once, used = how many are taken
     struct Chunk {
         std::byte* data;
@@ -64,7 +81,28 @@ private:
         Chunk* prev;
     };
 
+    // takes the first free range of at least n blocks, the rest of it stays free
+    void* TakeFreeRange(std::size_t n) {
+        for (FreeRange** link = &free_ranges_; *link != nullptr; link = &(*link)->next) {
+            FreeRange* range = *link;
+            if (range->length >= n) {
+                *link = range->next;
+                std::size_t rest = range->length - n;
+                auto* p = reinterpret_cast<std::byte*>(range);
+                if (rest > 0) {
+                    Deallocate(p + n * block_size_, rest);
+                }
+                return p;
+            }
+        }
+        return nullptr;
+    }
+
     void AddChunk() {
+        if (last_ != nullptr && last_->used < blocks_per_chunk_) {  // free the old chunk's rest
+            Deallocate(last_->data + last_->used * block_size_, blocks_per_chunk_ - last_->used);
+            last_->used = blocks_per_chunk_;
+        }
         auto* chunk = new Chunk{nullptr, 0, last_};
         chunk->data = static_cast<std::byte*>(std::malloc(blocks_per_chunk_ * block_size_));
         if (chunk->data == nullptr) {
@@ -78,6 +116,7 @@ private:
     std::size_t blocks_per_chunk_;
     Chunk* last_ = nullptr;
     FreeBlock* free_ = nullptr;
+    FreeRange* free_ranges_ = nullptr;
 };
 
 }  // namespace allocator_internal

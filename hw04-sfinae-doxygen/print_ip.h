@@ -1,5 +1,5 @@
 /// @file
-/// Printing of a conditional IP address: elements separated by dots, variants selected by SFINAE.
+/// @brief Printing of a conditional IP address with variants selected by SFINAE.
 
 #pragma once
 
@@ -12,7 +12,10 @@
 #include <type_traits>
 #include <vector>
 
-/// Prints all bytes of an integral value from the most significant, as unsigned numbers.
+/// @brief Prints all bytes of an integral value from the most significant, as unsigned numbers.
+/// @tparam T Integral type of any size.
+/// @param ip Integer representing the IP address.
+/// @param os Output stream, std::cout by default.
 template <typename T, std::enable_if_t<std::is_integral_v<T>, int> = 0>
 void print_ip(const T& ip, std::ostream& os = std::cout) {
     auto value = static_cast<std::make_unsigned_t<T>>(ip);
@@ -26,13 +29,17 @@ void print_ip(const T& ip, std::ostream& os = std::cout) {
     os << '\n';
 }
 
-/// Prints a string as is.
+/// @brief Prints a string as is.
+/// @tparam T std::string.
+/// @param ip String representing the IP address.
+/// @param os Output stream, std::cout by default.
 template <typename T, std::enable_if_t<std::is_same_v<T, std::string>, int> = 0>
 void print_ip(const T& ip, std::ostream& os = std::cout) {
     os << ip << '\n';
 }
 
-/// Trait used by SFINAE to select the container overload of print_ip.
+/// @brief Trait used by SFINAE to select the container overload of print_ip.
+/// @tparam T Type to check, true for std::vector and std::list.
 template <typename T>
 struct is_container : std::false_type {};
 
@@ -42,7 +49,10 @@ struct is_container<std::vector<T, Alloc>> : std::true_type {};
 template <typename T, typename Alloc>
 struct is_container<std::list<T, Alloc>> : std::true_type {};
 
-/// Prints elements of std::vector or std::list as is, separated by dots.
+/// @brief Prints elements of std::vector or std::list as is, separated by dots.
+/// @tparam T Container type, std::vector or std::list.
+/// @param ip Container representing the IP address.
+/// @param os Output stream, std::cout by default.
 template <typename T, std::enable_if_t<is_container<T>::value, int> = 0>
 void print_ip(const T& ip, std::ostream& os = std::cout) {
     for (auto it = ip.begin(); it != ip.end(); ++it) {
@@ -51,7 +61,11 @@ void print_ip(const T& ip, std::ostream& os = std::cout) {
     os << '\n';
 }
 
-/// Recursively prints tuple elements from index I separated by dots; element types must match.
+/// @brief Recursively prints tuple elements from index I, separated by dots.
+/// @tparam I Index of the first element to print.
+/// @tparam T std::tuple type, all element types must match.
+/// @param ip Tuple representing the IP address.
+/// @param os Output stream.
 template <std::size_t I = 0, typename T>
 void print_tuple(const T& ip, std::ostream& os) {
     if constexpr (I < std::tuple_size_v<T>) {
@@ -62,14 +76,18 @@ void print_tuple(const T& ip, std::ostream& os) {
     }
 }
 
-/// Trait used by SFINAE to select the tuple overload of print_ip.
+/// @brief Trait used by SFINAE to select the tuple overload of print_ip.
+/// @tparam T Type to check, true for std::tuple.
 template <typename T>
 struct is_tuple : std::false_type {};
 
 template <typename... Ts>
 struct is_tuple<std::tuple<Ts...>> : std::true_type {};
 
-/// Prints elements of std::tuple as is, separated by dots; element types must match.
+/// @brief Prints elements of std::tuple as is, separated by dots, element types must match.
+/// @tparam T std::tuple type with elements of the same type.
+/// @param ip Tuple representing the IP address.
+/// @param os Output stream, std::cout by default.
 template <typename T, std::enable_if_t<is_tuple<T>::value, int> = 0>
 void print_ip(const T& ip, std::ostream& os = std::cout) {
     print_tuple(ip, os);

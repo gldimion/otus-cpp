@@ -1,5 +1,5 @@
 <map id="print_ip.h" name="print_ip.h">
-<area shape="rect" id="Node000001" title="Printing of a conditional IP address: elements separated by dots, variants selected by SFINAE." alt="" coords="5,5,88,33"/>
+<area shape="rect" id="Node000001" title="Printing of a conditional IP address with variants selected by SFINAE." alt="" coords="5,5,88,33"/>
 <area shape="rect" id="Node000002" href="$main_8cpp.html" title=" " alt="" coords="6,81,87,109"/>
 <area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="48,47,49,81,44,80,45,51"/>
 </map>

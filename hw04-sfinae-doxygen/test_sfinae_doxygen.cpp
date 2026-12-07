@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <list>
+#include <sstream>
 #include <string>
 #include <tuple>
 #include <vector>
@@ -12,9 +13,9 @@ namespace {
 
 template <typename T>
 std::string Printed(const T& ip) {
-    testing::internal::CaptureStdout();
-    print_ip(ip);
-    return testing::internal::GetCapturedStdout();
+    std::ostringstream out;
+    print_ip(ip, out);
+    return out.str();
 }
 
 }  // namespace

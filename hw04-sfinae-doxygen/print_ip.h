@@ -31,10 +31,18 @@ void print_ip(const T& ip) {
     std::cout << ip << '\n';
 }
 
+/// Trait used by SFINAE to select the container overload of print_ip.
+template <typename T>
+struct is_container : std::false_type {};
+
+template <typename T, typename Alloc>
+struct is_container<std::vector<T, Alloc>> : std::true_type {};
+
+template <typename T, typename Alloc>
+struct is_container<std::list<T, Alloc>> : std::true_type {};
+
 /// Prints elements of std::vector or std::list as is, separated by dots.
-template <typename T, std::enable_if_t<std::is_same_v<T, std::vector<typename T::value_type>> ||
-                                           std::is_same_v<T, std::list<typename T::value_type>>,
-                                       int> = 0>
+template <typename T, std::enable_if_t<is_container<T>::value, int> = 0>
 void print_ip(const T& ip) {
     for (auto it = ip.begin(); it != ip.end(); ++it) {
         std::cout << (it == ip.begin() ? "" : ".") << *it;

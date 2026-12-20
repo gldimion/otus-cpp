@@ -2,6 +2,7 @@
 #include <string>
 
 #include "document.h"
+#include "document_storage.h"
 #include "editor_controller.h"
 #include "primitives.h"
 
@@ -37,7 +38,7 @@ void OnDeletePrimitive(EditorController& controller, PrimitiveId id) {
 void OnPaint(const EditorController& controller) { controller.Paint(); }
 
 int main() {
-    EditorController controller;
+    EditorController controller(std::make_unique<TextFileStorage>());
 
     OnNewDocument(controller);
     OnCreateLine(controller, {0, 0}, {10, 10});

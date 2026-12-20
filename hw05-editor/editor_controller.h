@@ -6,12 +6,16 @@
 #include <utility>
 
 #include "document.h"
+#include "document_storage.h"
 #include "document_view.h"
 #include "primitives.h"
 
 // controller: turns user actions into changes of the document
 class EditorController {
 public:
+    explicit EditorController(std::unique_ptr<DocumentStorage> storage)
+        : storage_(std::move(storage)) {}
+
     void NewDocument() {
         std::cout << "new document\n";
         document_ = Document{};
@@ -19,12 +23,12 @@ public:
 
     void ImportDocument(const std::string& path) {
         std::cout << "import document from " << path << '\n';
-        document_ = Document{};  // the loaded primitives will be added to a new document
+        document_ = storage_->Load(path);
     }
 
     void ExportDocument(const std::string& path) const {
-        std::cout << "export " << document_.Primitives().size() << " primitives to " << path
-                  << '\n';
+        std::cout << "export document to " << path << '\n';
+        storage_->Save(document_, path);
     }
 
     PrimitiveId CreatePrimitive(std::unique_ptr<Primitive> primitive) {
@@ -45,6 +49,7 @@ public:
     }
 
 private:
+    std::unique_ptr<DocumentStorage> storage_;
     Document document_;
     DocumentView view_;
 };

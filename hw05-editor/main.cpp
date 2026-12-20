@@ -1,6 +1,7 @@
 #include <memory>
 #include <string>
 
+#include "canvas.h"
 #include "document.h"
 #include "document_storage.h"
 #include "document_view.h"
@@ -27,8 +28,8 @@ void OnCreateLine(EditorController& controller, Point from, Point to) {
     controller.CreatePrimitive(std::make_unique<Line>(from, to));
 }
 
-void OnCreateRectangle(EditorController& controller, Point corner, int width, int height) {
-    controller.CreatePrimitive(std::make_unique<Rectangle>(corner, width, height));
+void OnCreateRectangle(EditorController& controller, Point top_left, int width, int height) {
+    controller.CreatePrimitive(std::make_unique<Rectangle>(top_left, width, height));
 }
 
 void OnCreateCircle(EditorController& controller, Point center, int radius) {
@@ -44,10 +45,12 @@ void OnDeletePrimitive(EditorController& controller, PrimitiveId id) {
 void OnPaint(const DocumentView& view) { view.Draw(); }
 
 int main() {
-    Document document;                      // model
-    DocumentView view(document);            // view
-    EditorController controller(document);  // controller
+    ConsoleCanvas canvas;
     TextFileStorage text_storage;
+
+    Document document;                      // model
+    DocumentView view(document, canvas);    // view
+    EditorController controller(document);  // controller
 
     OnNewDocument(controller);
     OnCreateLine(controller, {0, 0}, {10, 10});

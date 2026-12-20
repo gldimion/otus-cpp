@@ -36,6 +36,5 @@ public:
 
 private:
     std::vector<Entry> entries_;
-    PrimitiveId next_id_ =
-        1;  // ids are not reused, so a stale id never points to another primitive
+    PrimitiveId next_id_ = 1;  // ids are not reused
 };

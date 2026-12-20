@@ -7,28 +7,26 @@
 
 #include "document.h"
 #include "document_storage.h"
-#include "document_view.h"
 #include "primitives.h"
 
 // controller: turns user actions into changes of the document
 class EditorController {
 public:
-    explicit EditorController(std::unique_ptr<DocumentStorage> storage)
-        : storage_(std::move(storage)) {}
+    explicit EditorController(Document& document) : document_(document) {}
 
     void NewDocument() {
         std::cout << "new document\n";
         document_ = Document{};
     }
 
-    void ImportDocument(const std::string& path) {
+    void ImportDocument(const DocumentStorage& storage, const std::string& path) {
         std::cout << "import document from " << path << '\n';
-        document_ = storage_->Load(path);
+        document_ = storage.Load(path);
     }
 
-    void ExportDocument(const std::string& path) const {
+    void ExportDocument(const DocumentStorage& storage, const std::string& path) const {
         std::cout << "export document to " << path << '\n';
-        storage_->Save(document_, path);
+        storage.Save(document_, path);
     }
 
     PrimitiveId CreatePrimitive(std::unique_ptr<Primitive> primitive) {
@@ -42,14 +40,6 @@ public:
         document_.Remove(id);
     }
 
-    // called when the GUI asks to repaint the window
-    void Paint() const {
-        std::cout << "paint\n";
-        view_.Draw(document_);
-    }
-
 private:
-    std::unique_ptr<DocumentStorage> storage_;
-    Document document_;
-    DocumentView view_;
+    Document& document_;
 };

@@ -3,6 +3,7 @@
 
 #include "document.h"
 #include "document_storage.h"
+#include "document_view.h"
 #include "editor_controller.h"
 #include "primitives.h"
 
@@ -10,12 +11,16 @@
 
 void OnNewDocument(EditorController& controller) { controller.NewDocument(); }
 
-void OnImport(EditorController& controller, const std::string& path) {
-    controller.ImportDocument(path);
+// storage is the format chosen in the file dialog
+void OnImport(EditorController& controller, const DocumentStorage& storage,
+              const std::string& path) {
+    controller.ImportDocument(storage, path);
 }
 
-void OnExport(const EditorController& controller, const std::string& path) {
-    controller.ExportDocument(path);
+// storage is the format chosen in the file dialog
+void OnExport(const EditorController& controller, const DocumentStorage& storage,
+              const std::string& path) {
+    controller.ExportDocument(storage, path);
 }
 
 void OnCreateLine(EditorController& controller, Point from, Point to) {
@@ -35,19 +40,23 @@ void OnDeletePrimitive(EditorController& controller, PrimitiveId id) {
     controller.DeletePrimitive(id);
 }
 
-void OnPaint(const EditorController& controller) { controller.Paint(); }
+// called when the GUI asks to repaint the window
+void OnPaint(const DocumentView& view) { view.Draw(); }
 
 int main() {
-    EditorController controller(std::make_unique<TextFileStorage>());
+    Document document;                      // model
+    DocumentView view(document);            // view
+    EditorController controller(document);  // controller
+    TextFileStorage text_format;
 
     OnNewDocument(controller);
     OnCreateLine(controller, {0, 0}, {10, 10});
     OnCreateRectangle(controller, {5, 5}, 20, 10);
     OnCreateCircle(controller, {15, 15}, 7);
-    OnPaint(controller);
+    OnPaint(view);
     OnDeletePrimitive(controller, 2);
-    OnPaint(controller);
-    OnExport(controller, "drawing.txt");
-    OnImport(controller, "drawing.txt");
+    OnPaint(view);
+    OnExport(controller, text_format, "drawing.txt");
+    OnImport(controller, text_format, "drawing.txt");
     return 0;
 }
